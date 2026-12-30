@@ -1,6 +1,6 @@
 # Collatz Bit Visualizer
 
-Explore how bits move from one step to the next under a generalized Collatz rule. The app runs entirely in the browser. The static files in `public/` include the fonts, so the visualizer also works on a local network without internet access.
+Explore how bits move from one step to the next under a generalized Collatz rule. The app runs entirely in the browser. The static files in `docs/` include the fonts, so the visualizer also works on a local network without internet access.
 
 ## The rule
 
@@ -84,6 +84,8 @@ The tests check arithmetic, termination priority, repeat columns, actual Canvas 
 
 ## GitHub Pages
 
-The [deployment workflow](.github/workflows/pages.yml) uses GitHub Actions. In the repository's **Settings → Pages**, choose **GitHub Actions** as the publishing source. Every push to `main` runs the Node tests, uploads only `public/` and deploys that artifact. The workflow can also be run manually in **Actions**. The app uses relative asset and worker paths to support a project URL under a repository name.
+All site files live in [docs](docs/). The server code, tests and development dependencies stay outside the published directory.
 
-After deployment, open the URL reported by the Pages job. Check the 13 and 5 cycle examples and reload a shared link. GitHub's [static Pages workflow](https://github.com/actions/starter-workflows/blob/main/pages/static.yml) shows the deployment actions and permissions.
+In the [repository Pages settings](https://github.com/jh85/collatz-viz/settings/pages), select **Deploy from a branch**, choose `main` and `/docs`, then click **Save**. GitHub Pages publishes the site after pushes to `main`. The empty `.nojekyll` file lets Pages serve the assets directly. See GitHub's [publishing source guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) for details.
+
+Run the tests before pushing. After deployment, open the site URL shown in Pages settings, check the 13 and 5 cycle examples and reload a shared link.

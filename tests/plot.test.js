@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cellAt, fitView, layout, pan, zoomAt } from '../public/js/plot.js'
+import { cellAt, fitView, layout, pan, zoomAt } from '../docs/js/plot.js'
 
 const config = { axes: true, size: 60, spacing: 100 }
 const viewport = (view, options = config) => layout(1000, 480, 61, 24, options, view)

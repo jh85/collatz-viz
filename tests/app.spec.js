@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { fitView, layout } from '../public/js/plot.js'
+import { fitView, layout } from '../docs/js/plot.js'
 
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', error => { throw error })

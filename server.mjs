@@ -17,7 +17,7 @@ createServer(async (req, res) => {
     return res.writeHead(404).end()
   }
   try {
-    const file = await readFile(new URL('./public' + path, import.meta.url))
+    const file = await readFile(new URL('./docs' + path, import.meta.url))
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' })
     res.end(file)
   } catch {

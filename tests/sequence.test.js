@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { generate, nextValue, parseStart, parseMultiplier, formatMultiplier, adjustMultiplier, parseLimit } from '../public/js/sequence.js'
+import { generate, nextValue, parseStart, parseMultiplier, formatMultiplier, adjustMultiplier, parseLimit } from '../docs/js/sequence.js'
 
 function trace(start, k, limit) {
   const states = [...generate({ start, k, limit })]
