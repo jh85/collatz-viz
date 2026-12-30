@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e14">
+  <meta name="description" content="Explore the binary digits of generalized Collatz sequences with an interactive dot matrix. Compare decimal multipliers, inspect cycles and export exact values.">
+  <title>Collatz Bit Visualizer</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1><img src="./mark.svg" width="34" height="34" alt="">Collatz <span>Bit Visualizer</span></h1>
+    <nav aria-label="Application">
+      <div class="dropdown">
+        <button id="examples" class="plain" aria-expanded="false" aria-controls="example-menu" aria-label="Examples">
+          <i data-icon="book"></i><span>Examples</span><i data-icon="down"></i>
+        </button>
+        <div class="menu" id="example-menu" hidden>
+          <h2>Example sequences</h2>
+          <button data-run="422555,3,1000">Standard sequence<small>n₀ = 422555 · k = 3</small></button>
+          <button data-run="27,3,1000">Classic 27<small>n₀ = 27 · k = 3</small></button>
+          <button data-run="27,2.9,1000">Just below 3<small>n₀ = 27 · k = 2.9</small></button>
+          <button data-run="27,3.1,1000">Just above 3<small>n₀ = 27 · k = 3.1</small></button>
+          <button data-run="13,5,7">Cycle at step 0<small>n₀ = 13 · k = 5 · period 7</small></button>
+          <button data-run="5,5,1000">Cycle after one step<small>n₀ = 5 · k = 5 · period 7</small></button>
+          <button data-run="27,7,120">Growing sequence<small>n₀ = 27 · k = 7 · 120 steps</small></button>
+          <button data-run="65535,1,1000">Halving with rounding up<small>n₀ = 65535 · k = 1</small></button>
+        </div>
+      </div>
+      <div class="separator"></div>
+      <button id="theme" class="icon plain" aria-label="Switch to light theme" title="Switch to light theme"><i data-icon="sun"></i></button>
+      <button id="share" aria-label="Share" title="Copy a link to this view"><i data-icon="share"></i><span>Share</span></button>
+      <div class="dropdown">
+        <button id="export" aria-expanded="false" aria-controls="export-menu" aria-label="Export">
+          <i data-icon="download"></i><span>Export</span><i data-icon="down"></i>
+        </button>
+        <div class="menu" id="export-menu" hidden>
+          <button id="png"><i data-icon="image"></i>High-resolution PNG</button>
+          <button id="csv"><i data-icon="file"></i>Sequence CSV</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <aside class="panel" id="controls">
+      <form id="parameters" novalidate>
+        <div class="section-title">
+          <h2><i data-icon="sliders"></i>Parameters</h2>
+          <button type="button" class="plain" id="reset" title="Restore the default sequence and display settings"><i data-icon="reset"></i>Reset</button>
+        </div>
+        <div class="field">
+          <label for="start">Starting value <span>(n₀)</span></label>
+          <div class="input-row">
+            <input type="text" inputmode="numeric" id="start" value="422555" autocomplete="off" spellcheck="false" required>
+            <div class="bases" role="group" aria-label="Number base">
+              <button type="button" id="decimal" aria-pressed="true">Dec</button>
+              <button type="button" id="binary" aria-pressed="false">Bin</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="section-title">
+            <label for="multiplier">Multiplier <span>(k)</span></label>
+            <span id="odd-rule" title="For odd n, round (kn + 1) / 2 down to an integer">Odd n → ⌊(kn + 1)/2⌋</span>
+          </div>
+          <div class="input-row">
+            <input type="text" inputmode="decimal" id="multiplier" value="3" autocomplete="off" aria-describedby="odd-rule" required>
+            <button type="button" id="prev-k" class="icon plain" aria-label="Decrease multiplier by 0.1" title="Decrease by 0.1"><i data-icon="minus"></i></button>
+            <button type="button" id="next-k" class="icon plain" aria-label="Increase multiplier by 0.1" title="Increase by 0.1"><i data-icon="plus"></i></button>
+          </div>
+          <div id="shortcuts" role="group" aria-label="Multiplier shortcuts">
+            <button type="button" aria-pressed="true">3</button><button type="button">5</button><button type="button">7</button><button type="button">9</button><button type="button">11</button><button type="button">13</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="limit">Max steps</label>
+          <div class="input-row"><input id="limit" inputmode="numeric" type="text" value="1000" autocomplete="off" required></div>
+        </div>
+        <p id="problem" role="alert" hidden></p>
+        <div class="actions">
+          <button id="generate" type="submit" class="primary"><i data-icon="play"></i>Generate</button>
+          <button id="stop" type="button" disabled><i data-icon="stop"></i>Stop</button>
+        </div>
+      </form>
+      <section id="display">
+        <h2><i data-icon="eye"></i>Display</h2>
+        <label class="toggle">Grid lines<input id="grid" type="checkbox" role="switch" checked></label>
+        <label class="toggle">Axis labels<input id="axes" type="checkbox" role="switch" checked></label>
+        <label class="toggle">Color odd columns<input id="parity" type="checkbox" role="switch" checked></label>
+        <label class="toggle">Highlight cycles<input id="highlight" type="checkbox" role="switch" checked></label>
+        <div class="slider">
+          <label for="size">Dot size<output id="size-out" for="size">60%</output></label>
+          <input id="size" type="range" min="15" max="95" value="60">
+        </div>
+        <div class="slider">
+          <label for="spacing">Column spacing<output id="spacing-out" for="spacing">100%</output></label>
+          <input id="spacing" type="range" min="25" max="250" step="5" value="100">
+        </div>
+      </section>
+    </aside>
+
+    <section class="panel" id="matrix" aria-labelledby="matrix-title">
+      <div class="toolbar">
+        <h2 id="matrix-title">Bit matrix</h2>
+        <div class="legend">
+          <span><b class="dot"></b><span id="even-label">Even</span></span>
+          <span id="odd-label"><b class="dot odd"></b>Odd</span>
+          <span id="cycle-label" hidden><b class="dot cycle"></b>Cycle</span>
+        </div>
+        <div class="view-actions">
+          <div class="zoom">
+            <button id="zoom-out" class="plain icon" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+            <button id="zoom-percent" class="plain" title="Reset zoom" aria-label="Reset zoom">100%</button>
+            <button id="zoom-in" class="plain icon" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+          </div>
+          <button id="fit" title="Fit to screen" aria-label="Fit to screen"><i data-icon="fit"></i><span>Fit to screen</span></button>
+          <button id="fullscreen" class="plain icon" title="Full screen" aria-label="Full screen"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+      <div id="viewport">
+        <canvas id="plot" tabindex="0" aria-label="Bit matrix. Use arrows to inspect bits, plus and minus to zoom, and F to fit."></canvas>
+        <div id="cursor" hidden><div></div><div></div><div></div></div>
+        <div id="tooltip" hidden role="status">
+          <div><strong id="tip-step"></strong><button id="unpin" class="icon plain" aria-label="Close inspection"><i data-icon="close"></i></button></div>
+          <dl>
+            <dt>Decimal</dt><dd id="tip-decimal"></dd>
+            <dt>Binary</dt><dd id="tip-binary"></dd>
+            <dt>Bit length</dt><dd id="tip-length"></dd>
+            <dt>Bit position</dt><dd id="tip-bit"></dd>
+          </dl>
+        </div>
+      </div>
+      <div class="chart-foot">
+        <span><i data-icon="pointer"></i><span id="hint">Hover to inspect</span></span>
+        <span><i data-icon="mouse"></i>Scroll to zoom</span>
+        <span><i data-icon="move"></i>Drag to pan</span>
+        <button id="halt" hidden><i data-icon="stop"></i>Stop</button>
+        <span id="dimensions"></span>
+      </div>
+    </section>
+    <section class="panel" id="stats" aria-label="Sequence statistics">
+      <div class="section-title">
+        <h2><i data-icon="bars"></i>Sequence statistics</h2>
+        <span role="status" id="status"></span>
+      </div>
+      <dl id="metrics">
+        <div><dt>Initial value</dt><dd id="initial"></dd></div>
+        <div><dt>Multiplier</dt><dd id="used-k"></dd></div>
+        <div><dt>Steps</dt><dd id="steps"></dd></div>
+        <div><dt>Max value</dt><dd id="peak"></dd></div>
+        <div><dt>Max bits</dt><dd id="bits"></dd></div>
+        <div><dt>Odd steps</dt><dd id="odds"></dd></div>
+        <div><dt>Even steps</dt><dd id="evens"></dd></div>
+      </dl>
+      <div id="summary" hidden></div>
+    </section>
+  </main>
+  <dialog id="detail">
+    <form method="dialog"><h2 id="detail-title"></h2><button class="icon plain" aria-label="Close"><i data-icon="close"></i></button></form>
+    <textarea id="detail-data" rows="6" readonly aria-labelledby="detail-title"></textarea>
+    <button class="primary" id="copy">Copy</button>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
